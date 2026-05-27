@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.egg
+.pytest_cache/
+.ruff_cache/
+
+# Virtual envs
+.venv/
+venv/
+
+# Build artifacts
+build/
+dist/
+
+# Experiment outputs
+wandb/
+outputs/
+checkpoints/
+videos/
+logs/
+*.pkl
+*.pt
+tb_logs/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Environment variables
+.env
+
+# SLURM config
+slurm/
