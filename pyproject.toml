@@ -8,7 +8,7 @@ requires-python = ">=3.10,<3.11"
 dependencies = [
   "pyrewardmachines>=1.1.1",
   "gymnasium==0.29.1",
-  "numpy>=2.0.0",
+  "numpy>=1.23,<2",  # pinned <2 for pybullet wheel ABI compat; see [tool.uv] override below
   "stable-baselines3>=2.3.2",
   "torch>=2.0.0",
   "panda-gym>=3.0.0",
@@ -30,4 +30,9 @@ packages = ["src/core", "src/exp"]
 [tool.uv]
 constraint-dependencies = [
   "pybullet==3.2.6",
+]
+# pyrewardmachines 1.1.1 over-pins numpy>=2.0.0, but pybullet 3.2.6 wheels are
+# built against the NumPy 1.x ABI. Force NumPy <2 to avoid the runtime crash.
+override-dependencies = [
+  "numpy>=1.23,<2",
 ]

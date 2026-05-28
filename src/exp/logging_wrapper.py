@@ -44,20 +44,20 @@ class WarehouseLoggingWrapper(gym.Wrapper):
 
     def reset(self, **kwargs) -> tuple[np.ndarray, dict]:
         """Reset the environment."""
-        assert isinstance(self.env, WarehouseCrossProduct)
+        assert isinstance(self.env.unwrapped, WarehouseCrossProduct)
         obs, info = self.env.reset(**kwargs)
-        self.u = self.env.u
-        self.c = self.env.c
+        self.u = self.env.unwrapped.u
+        self.c = self.env.unwrapped.c
 
         info["subtask_info"] = self._get_subtask_info()
         return obs, info
 
     def step(self, action: np.ndarray) -> tuple[np.ndarray, float, bool, bool, dict]:
         """Step the environment."""
-        assert isinstance(self.env, WarehouseCrossProduct)
+        assert isinstance(self.env.unwrapped, WarehouseCrossProduct)
         obs, reward, terminated, truncated, info = self.env.step(action)
-        self.u = self.env.u
-        self.c = self.env.c
+        self.u = self.env.unwrapped.u
+        self.c = self.env.unwrapped.c
 
         self._update_subtask_info()
         info["subtask_info"] = self._get_subtask_info()
@@ -65,9 +65,9 @@ class WarehouseLoggingWrapper(gym.Wrapper):
 
     def _update_subtask_info(self) -> None:
         """Update the subtask information."""
-        assert isinstance(self.env, WarehouseCrossProduct)
+        assert isinstance(self.env.unwrapped, WarehouseCrossProduct)
 
-        match (self.env.u, self.env.c):
+        match (self.env.unwrapped.u, self.env.unwrapped.c):
             case (14, (3, 3, 3)):
                 self._above_complete_3 = True
             case (14, (2, 3, 3)):
@@ -99,7 +99,7 @@ class WarehouseLoggingWrapper(gym.Wrapper):
             case (0, (0, 3, 3)):
                 self._drop_complete_1 = True
 
-        match (self.env.u, self.env.c):
+        match (self.env.unwrapped.u, self.env.unwrapped.c):
             case (0, (2, 3, 3)):
                 self._red_complete_3 = True
             case (0, (1, 3, 3)):

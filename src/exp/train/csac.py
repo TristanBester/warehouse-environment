@@ -75,7 +75,7 @@ def main(config: DictConfig) -> None:
     )
     checkpoint_callback = CheckpointCallback(
         save_freq=config.train.checkpoint_interval,
-        save_path=os.path.join(config.environment.checkpoint_dir, method_name),
+        save_path=os.path.join(config.checkpoint_dir, method_name),
         name_prefix="model",
         save_replay_buffer=False,
     )

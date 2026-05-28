@@ -31,5 +31,5 @@ hparams:
   learning_rate: 0.001
   tau: 0.0009
 
-checkpoint_dir: "/checkpoints"
-video_dir: "/videos"
+checkpoint_dir: "./checkpoints"
+video_dir: "./videos"
