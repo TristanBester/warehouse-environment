@@ -19,13 +19,21 @@ class FancySceneManager(BasicSceneManager):
         show_waypoints: bool = False,
         show_regions: bool = False,
         frame_delay: float = 0.1,
+        cycle: bool = False,
     ) -> None:
-        """Initialise the scene constructor."""
+        """Initialise the scene constructor.
+
+        With cycle=True a packed cube is teleported back to the head of its
+        feed row instead of advancing the three-cube queue, so orders of any
+        size can be visualised. The teleport does not step the simulation,
+        leaving episode dynamics identical to the basic scene's respawn.
+        """
         self.sim = sim
         self.show_ee_identifier = show_ee_identifier
         self.show_waypoints = show_waypoints
         self.show_regions = show_regions
         self._frame_delay = frame_delay
+        self.cycle = cycle
 
         self._red_success_count = 0
         self._green_success_count = 0
@@ -52,27 +60,52 @@ class FancySceneManager(BasicSceneManager):
 
     def animate_red_block(self) -> None:
         """Animate the red block."""
+        if self.cycle:
+            self._respawn_block("red", cs.RED_CUBE_POSITION)
+            return
         self._red_success_count += 1
-        self._translate_red_blocks()
-
-        if self._red_success_count == 3:
-            raise ValueError("Fancy scene only supports up to three blocks.")
+        if self._red_success_count < 3:
+            self._translate_red_blocks()  # feed row is empty after the third pack
 
     def animate_green_block(self) -> None:
         """Animate the green block."""
+        if self.cycle:
+            self._respawn_block("green", cs.GREEN_CUBE_POSITION)
+            return
         self._green_success_count += 1
-        self._translate_green_blocks()
-
-        if self._green_success_count == 3:
-            raise ValueError("Fancy scene only supports up to three blocks.")
+        if self._green_success_count < 3:
+            self._translate_green_blocks()
 
     def animate_blue_block(self) -> None:
         """Animate the blue block."""
+        if self.cycle:
+            self._respawn_block("blue", cs.BLUE_CUBE_POSITION)
+            return
         self._blue_success_count += 1
-        self._translate_blue_blocks()
+        if self._blue_success_count < 3:
+            self._translate_blue_blocks()
 
-        if self._blue_success_count == 3:
-            raise ValueError("Fancy scene only supports up to three blocks.")
+    def _respawn_block(self, colour: str, position: np.ndarray) -> None:
+        """Teleport the packed cube back to the head of its feed row."""
+        self.sim.set_base_pose(
+            f"{colour}_one_cube",
+            position,
+            np.array([0, 0, 0, 1]),
+        )
+
+    def move_tray(self, destination: str) -> None:
+        """Teleport the tray to a destination without stepping the simulation."""
+        positions = {
+            "red": cs.TRAY_POSITION_RED,
+            "green": cs.TRAY_POSITION_GREEN,
+            "blue": cs.TRAY_POSITION_BLUE,
+            "end": cs.TRAY_POSITION_END,
+        }
+        self.sim.set_base_pose(
+            "tray",
+            positions[destination],
+            self.sim.physics_client.getQuaternionFromEuler([0, 0, -1 * np.pi / 2]),
+        )
 
     def translate_tray(self, destination: str) -> None:
         """Translate the tray to the destination."""

@@ -34,3 +34,8 @@ tb_logs/
 
 # SLURM config
 slurm/
+
+# Local experiment data (not part of the public demo repo)
+results/
+results.md
+models/

@@ -14,6 +14,7 @@ class PackCustomerOrder(Task):
         self,
         sim,
         scene: str = "fancy",
+        scene_cycle: bool = False,
         show_ee_identifier: bool = False,
         show_waypoints: bool = False,
         show_regions: bool = False,
@@ -21,6 +22,7 @@ class PackCustomerOrder(Task):
         """Initialise the order packing task."""
         super().__init__(sim=sim)
         self.scene = scene
+        self.scene_cycle = scene_cycle
         self.show_ee_identifier = show_ee_identifier
         self.show_waypoints = show_waypoints
         self.show_regions = show_regions
@@ -40,6 +42,7 @@ class PackCustomerOrder(Task):
                 show_waypoints=self.show_waypoints,
                 show_regions=self.show_regions,
                 frame_delay=0.0,
+                cycle=self.scene_cycle,
             )
         else:
             raise ValueError(f"Unknown scene type: {self.scene}")

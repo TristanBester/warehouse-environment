@@ -25,6 +25,7 @@ class PackCustomerOrderEnvironment(RobotTaskEnv):
         render_pitch: float = -20,
         render_roll: float = 0,
         scene: str = "basic",
+        scene_cycle: bool = False,
         show_ee_identifier: bool = False,
         show_waypoints: bool = False,
         show_regions: bool = False,
@@ -49,6 +50,7 @@ class PackCustomerOrderEnvironment(RobotTaskEnv):
         task = PackCustomerOrder(
             sim=sim,
             scene=scene,
+            scene_cycle=scene_cycle,
             show_waypoints=show_waypoints,
             show_regions=show_regions,
             show_ee_identifier=show_ee_identifier,
